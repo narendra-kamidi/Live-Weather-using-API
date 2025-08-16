@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live Weather using API</title>
+    <link rel="icon" type="image/x-icon" href="assets/titleicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="./index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="searchBar">
+        <div class="searchBarParentDiv">
+            <input type="text" class="inputfield" placeholder="Search City">
+            <img src="assets/search.png" alt="" width="35px" class="searchIcon" onclick="fetchData()">
+        </div>
+    </div>
+    <div class="mainContentParentDiv d-flex">
+        <div class="leftDiv">
+            <div class="currentTempDiv leftChild p-3 d-flex flex-column gap-2">
+                <h6 class="m-0" id="cityName">City Name</h6>
+                <h5 class="m-0"><span id="cityTemp">-</span>&deg;C</h5>
+                <h6 class="m-0" id="skyDesc">Sky Description</h6>
+                <hr class="line">
+                <div class="d-flex gap-2">
+                    <img src="assets/calendar.png" alt="" width="25px">
+                    <h6 class="m-0" id="date">Date</h6>
+                </div>
+                <div class="d-flex gap-2">
+                    <img src="assets/clock.png" alt="" width="25px">
+                    <h6 class="m-0" id="time">Time</h6>
+                </div>
+            </div>
+            <div class="nextFiveDays leftChild p-3 d-flex flex-column gap-2">
+                <h6 class="m-0" id="comingFiveDaysTitle">Coming 5 Days</h6>
+                <div id="forecastContainer" class="d-flex flex-column gap-1"></div>
+            </div>
+        </div>
+        <div class="rightDiv">
+            <div class="rightRow rowOne d-flex gap-2 justify-content-between align-items-center">
+                <div class="extraMetric d-flex gap-3">
+                    <img src="assets/humidity.png" alt="" width="35px">
+                    <div>
+                        <h6 class="m-0">Humidity</h6>
+                        <h6 class="m-0" id="humidity">-</h6>
+                    </div>
+                </div>
+                <div class="extraMetric d-flex gap-3">
+                    <img src="assets/resilience.png" alt="" width="35px">
+                    <div>
+                        <h6 class="m-0">Pressure</h6>
+                        <h6 class="m-0" id="pressure">-</h6>
+                    </div>
+                </div>
+                <div class="extraMetric d-flex gap-3">
+                    <img src="assets/like.png" alt="" width="35px">
+                    <div>
+                        <h6 class="m-0">Feels like</h6>
+                        <h6 class="m-0" id="feelsLike">-</h6>
+                    </div>
+                </div>
+                <div class="extraMetric d-flex gap-3">
+                    <img src="assets/web-visibility.png" alt="" width="35px">
+                    <div>
+                        <h6 class="m-0">Visibility</h6>
+                        <h6 class="m-0" id="visiblity">-</h6>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rightRow rowTwo d-flex justify-content-between align-items-center">
+                <div class="AQI rowTwoDiv p-3 d-flex flex-column gap-2">
+                    <h5>Air Quality Index (AQI)</h5>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <img src="assets/wind-energy.png" alt="" width="40px">
+                        <div class="text-center">
+                            <h6 id="co">CO</h6>
+                            <h6 id="coValue">-</h6>
+                        </div>
+                        <div class="text-center">
+                            <h6 id="so2">SO2</h6>
+                            <h6 id="so2Value">-</h6>
+                        </div>
+                        <div class="text-center">
+                            <h6 id="o3">O3</h6>
+                            <h6 id="o3Value">-</h6>
+                        </div>
+                        <div class="text-center">
+                            <h6 id="no2">NO2</h6>
+                            <h6 id="no2Value">-</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="sunRise rowTwoDiv p-3 gap-2">
+                    <h5 class="m-0">Sunrise & Sunset</h5>
+                    <div class="d-flex justify-content-between">
+                        <div class="sunriseDiv d-flex gap-2 align-items-center">
+                            <img src="assets/sunrise.png" alt="" width="75px">
+                            <div class="d-flex flex-column gap-1">
+                                <h6 class="m-0">Sunrise</h6>
+                                <h5 class="m-0" id="sunriseTime">-:-- Am</h5>
+                            </div>
+                        </div>
+                        <div class="sunsetDiv d-flex gap-2 align-items-center">
+                            <img src="assets/moon.png" alt="" width="65px">
+                            <div class="d-flex flex-column gap-2">
+                                <h6 class="m-0">Sunset</h6>
+                                <h5 class="m-0" id="sunsetTime">-:-- Pm</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rightRow rowThree d-flex flex-column gap-2">
+                <h5 class="m-0">Today</h5>
+                <div class="d-flex justify-content-between todayTempParentDiv" id="todayTempContainer">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+        integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
+        integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js"
+        integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+
+    <script>
+        const API_KEY = "a901cdea790660634c1b89687f572110"; // Using one consistent API key
+
+        function dateFormat(timestamp) {
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleString();
+        }
+
+        async function fetchAQIData(lat, lon) {
+            try {
+                let fetchAQIData = await fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${API_KEY}`);
+                let formattedData = await fetchAQIData.json();
+                let list = formattedData.list[0].components;
+
+                $("#no2Value")[0].innerText = list.no2;
+                $("#o3Value")[0].innerText = list.o3;
+                $("#coValue")[0].innerText = list.co;
+                $("#so2Value")[0].innerText = list.so2;
+
+            } catch (error) {
+                console.error("Failed to fetch AQI data: ", error);
+                // Handle the error gracefully, e.g., by clearing the values
+                $("#no2Value")[0].innerText = "-";
+                $("#o3Value")[0].innerText = "-";
+                $("#coValue")[0].innerText = "-";
+                $("#so2Value")[0].innerText = "-";
+            }
+        }
+
+        async function nextFiveDays(lat, lon) {
+            const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error("Failed to fetch weather data");
+                }
+                const data = await response.json();
+
+                let dailyForecasts = {};
+                data.list.forEach(item => {
+                    let date = item.dt_txt.split(" ")[0];
+                    if (!dailyForecasts[date]) {
+                        dailyForecasts[date] = {
+                            temp: item.main.temp.toFixed(1),
+                            icon: item.weather[0].icon,
+                            day: new Date(date).toLocaleDateString('en-US', { weekday: 'long' })
+                        };
+                    }
+                });
+
+                let forecastHtml = "";
+                Object.keys(dailyForecasts).slice(0, 5).forEach(date => {
+                    let forecast = dailyForecasts[date];
+                    // Using the icon from the API response
+                    forecastHtml += `
+                        <div class="forecastRow d-flex align-items-center justify-content-between">
+                            <div class="d-flex gap-1 align-items-center">
+                                <img src="https://openweathermap.org/img/wn/${forecast.icon}@2x.png" alt="Weather icon" width="35px">
+                                <h6 class="m-0">${forecast.temp} &deg;C</h6>
+                            </div>
+                            <h6 class="m-0">${forecast.day}</h6>
+                            <h6 class="m-0">${date}</h6>
+                        </div>
+                    `;
+                });
+
+                document.getElementById("forecastContainer").innerHTML = forecastHtml;
+
+            } catch (error) {
+                console.error(error);
+                alert("Failed to retrieve 5-day weather data. Please check your API key.");
+            }
+        }
+
+        async function todayTemps(lat, lon) {
+            const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error("Failed to fetch weather data");
+                }
+                const data = await response.json();
+
+                let todayDate = new Date().toISOString().split("T")[0];
+                let todayForecasts = data.list.filter(item => item.dt_txt.startsWith(todayDate));
+                let selectedHours = todayForecasts.slice(0, 6);
+
+                let todayHtml = "";
+                selectedHours.forEach(item => {
+                    let time = new Date(item.dt_txt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                    let temp = item.main.temp.toFixed(1);
+                    let icon = item.weather[0].icon;
+
+                    // Using the icon from the API response
+                    todayHtml += `
+                        <div class="todayTemp">
+                            <h6 class="m-0">${time}</h6>
+                            <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="Weather icon" width="35px">
+                            <h5>${temp}&deg;C</h5>
+                        </div>
+                    `;
+                });
+
+                document.getElementById("todayTempContainer").innerHTML = todayHtml;
+
+            } catch (error) {
+                console.error(error);
+                alert("Failed to retrieve today's weather data. Please check your API key.");
+            }
+        }
+
+        async function fetchData() {
+            let cityName = document.getElementsByClassName('inputfield')[0].value;
+            // Validate if city name is empty
+            if (!cityName) {
+                alert("Please enter a city name.");
+                return;
+            }
+
+            try {
+                let requestData = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${cityName}&appid=${API_KEY}&units=metric`);
+                if (!requestData.ok) {
+                    throw new Error("City not found or invalid API key.");
+                }
+                let formattedData = await requestData.json();
+
+                // Update current weather info
+                $('#cityName')[0].innerText = formattedData.name;
+                $("#cityTemp")[0].innerText = formattedData.main.temp;
+                $("#skyDesc")[0].innerText = formattedData.weather[0].description;
+                $("#humidity")[0].innerText = formattedData.main.humidity + "%";
+                $("#pressure")[0].innerText = formattedData.main.pressure + " hPa";
+                $("#feelsLike")[0].innerText = formattedData.main.feels_like + "°C";
+                $("#visiblity")[0].innerText = (formattedData.visibility / 1000) + " km";
+
+                // Update date and time
+                let properDate = dateFormat(formattedData.dt);
+                let date = properDate.split(',')[0];
+                let time = properDate.split(',')[1];
+                $("#date")[0].innerText = date;
+                $("#time")[0].innerText = time;
+
+                // Update sunrise and sunset
+                let properSunriseTime = dateFormat(formattedData.sys.sunrise).split(',')[1];
+                let properSunsetTime = dateFormat(formattedData.sys.sunset).split(',')[1];
+                $("#sunriseTime")[0].innerText = properSunriseTime;
+                $("#sunsetTime")[0].innerText = properSunsetTime;
+
+                // Get coordinates and call other functions
+                let lat = formattedData.coord.lat;
+                let lon = formattedData.coord.lon;
+
+                fetchAQIData(lat, lon);
+                nextFiveDays(lat, lon);
+                todayTemps(lat, lon);
+
+            } catch (error) {
+                console.error("Error fetching weather data: ", error);
+                alert("Failed to retrieve weather data. Please check the city name and your API key.");
+            }
+        }
+        const input = document.getElementsByClassName('inputfield')[0];
+
+input.addEventListener('keydown', (event) => {
+    // Check if the pressed key is "Enter"
+    if (event.key === "Enter") {
+        // Prevent the default form submission behavior (if any)
+        event.preventDefault(); 
+        // Call the search function
+        fetchData();
+    }
+});
+    </script>
+</body>
+
+</html>
